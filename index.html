@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Africa's Pot | Modern African Cuisine</title>
+    <meta name="description" content="Minimalist Zen dining experience. Authentic African cuisine.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        zen: {
+                            black: '#050505',
+                            dark: '#0a0a0a',
+                            gold: '#D4AF37',
+                            golddim: '#8a702a',
+                            text: '#e5e5e5'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+
+        /* Utilities */
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        .glass-btn {
+            background: rgba(212, 175, 55, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #D4AF37, #F2E8C9, #D4AF37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 5s linear infinite;
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        /* Menu Accordion Transitions */
+        .menu-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0, 1, 0, 1), opacity 0.5s ease-in-out;
+        }
+        
+        .menu-content.open {
+            max-height: 3000px; /* Arbitrary large number */
+            opacity: 1;
+            transition: max-height 0.8s ease-in-out, opacity 0.5s ease-in-out;
+        }
+
+        .rotate-icon {
+            transition: transform 0.3s ease;
+        }
+        .open .rotate-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- 1. CINEMATIC ENTRANCE -->
+    <div id="loader" class="fixed inset-0 z-[100] bg-zen-black flex items-center justify-center">
+        <canvas id="introCanvas" class="absolute inset-0 w-full h-full"></canvas>
+        <div class="relative z-10 text-center opacity-0" id="introLogo">
+            <h1 class="font-serif text-5xl md:text-7xl text-zen-gold tracking-widest mb-2">AFRICA'S POT</h1>
+            <p class="font-sans text-xs md:text-sm tracking-[0.5em] text-gray-400 uppercase">Culinary Zen</p>
+        </div>
+    </div>
+
+    <!-- FLOATING CTA (STICKY FOOTER) -->
+    <div class="fixed bottom-6 left-0 right-0 z-50 px-4 flex justify-center gap-4 pointer-events-none">
+        <div class="glass-panel rounded-full p-2 flex gap-3 pointer-events-auto shadow-2xl shadow-zen-gold/10">
+            <a href="tel:09034105688" class="bg-zen-black text-zen-gold border border-zen-gold/30 px-6 py-3 rounded-full font-sans text-sm font-bold hover:bg-zen-gold hover:text-black transition-colors duration-300 flex items-center gap-2">
+                <span></span> Delivery
+            </a>
+            <a href="tel:08163274578" class="bg-zen-gold text-black px-6 py-3 rounded-full font-sans text-sm font-bold hover:bg-white transition-colors duration-300 flex items-center gap-2">
+                <span></span> Order Ahead
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 w-full">
+        
+        <!-- 2. HERO SECTION -->
+        <section class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+            <canvas id="heroCanvas" class="absolute inset-0 w-full h-full opacity-40"></canvas>
+            
+            <div class="relative z-10 text-center px-6 max-w-4xl mx-auto gs-reveal">
+                <p class="text-zen-gold font-serif italic text-lg mb-4">Welcome to Sanctuary</p>
+                <h2 class="font-serif text-4xl md:text-7xl font-bold mb-6 leading-tight">
+                    <span class="text-gradient">TASTE THE SOUL</span><br>
+                    <span class="text-white">OF HERITAGE</span>
+                </h2>
+                <p class="font-sans text-gray-400 text-sm md:text-lg max-w-xl mx-auto leading-relaxed mb-10">
+                    A minimalist approach to traditional Nigerian flavors. Experience the warmth of home in a space designed for peace.
+                </p>
+                <div class="animate-bounce mt-10 text-zen-gold opacity-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MENU SECTIONS -->
+        <section class="py-20 px-4 md:px-8 max-w-5xl mx-auto pb-40"> <!-- Added padding bottom for floating buttons -->
+            <div class="text-center mb-16 gs-reveal">
+                <h3 class="font-serif text-3xl text-zen-gold mb-2">The Menu</h3>
+                <div class="h-0.5 w-12 bg-zen-gold mx-auto"></div>
+            </div>
+
+            <!-- MENU CATEGORIES (ACCORDION) -->
+            <div class="space-y-6">
+
+                <!-- SOUPS -->
+                <div class="group border-b border-gray-800 pb-4 gs-reveal menu-category">
+                    <button class="w-full flex justify-between items-center py-4 text-left focus:outline-none" onclick="toggleMenu('soups', this)">
+                        <h4 class="font-serif text-2xl md:text-3xl text-white group-hover:text-zen-gold transition-colors"> Soups</h4>
+                        <span class="text-zen-gold text-2xl rotate-icon">+</span>
+                    </button>
+                    <div id="soups" class="menu-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                            <!-- Items -->
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">White Soup (Goat Meat)</h5>
+                                    <span class="text-zen-gold">5,200</span>
+                                </div>
+                                <p class="text-xs text-gray-400">"Nsala soup" flavored with utazi leaves & local spices.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">White Soup (Assorted)</h5>
+                                    <span class="text-zen-gold">5,200</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Traditional delicacy with assorted meats.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">White Soup (Fresh Fish)</h5>
+                                    <span class="text-zen-gold">5,700</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Prepared with medium fresh fish.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">White Soup (Large Dry Fish)</h5>
+                                    <span class="text-zen-gold">6,200</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Prepared with large dry fish.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Egusi Soup</h5>
+                                    <span class="text-zen-gold">2,400</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Ground melon seeds, vegetables & spices.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Ogbono Soup</h5>
+                                    <span class="text-zen-gold">2,400</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Thick, flavorful soup made with ground ogbono seeds.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Okro Soup</h5>
+                                    <span class="text-zen-gold">2,400</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Light, drawy-textured soup made with fresh okra.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Vegetable Soup</h5>
+                                    <span class="text-zen-gold">2,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Wholesome mix of fresh green vegetables.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Bitterleaf Soup</h5>
+                                    <span class="text-zen-gold">2,400</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Savory soup cooked with bitterleaf for an earthy taste.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Okazi Soup</h5>
+                                    <span class="text-zen-gold">2,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Made with okazi leaves and thickened with ground seeds.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Oha Soup</h5>
+                                    <span class="text-zen-gold">2,400</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Oha leaves thickened with cocoyam.</p>
+                            </div>
+                             <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Afang Soup</h5>
+                                    <span class="text-zen-gold">2,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Afang leaves and waterleaf for a rich taste.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DRINKS -->
+                <div class="group border-b border-gray-800 pb-4 gs-reveal menu-category">
+                    <button class="w-full flex justify-between items-center py-4 text-left focus:outline-none" onclick="toggleMenu('drinks', this)">
+                        <h4 class="font-serif text-2xl md:text-3xl text-white group-hover:text-zen-gold transition-colors"> Drinks</h4>
+                        <span class="text-zen-gold text-2xl rotate-icon">+</span>
+                    </button>
+                    <div id="drinks" class="menu-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                            <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Hollandia (1L)</h5><p class="text-xs text-gray-400">Premium Yogurt</p></div>
+                                <span class="text-zen-gold">2,700</span>
+                            </div>
+                            <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Bullet</h5><p class="text-xs text-gray-400">Energy Drink</p></div>
+                                <span class="text-zen-gold">2,500</span>
+                            </div>
+                            <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">5 Alive Pulpy (85cl)</h5><p class="text-xs text-gray-400">Fruit Juice</p></div>
+                                <span class="text-zen-gold">2,500</span>
+                            </div>
+                            <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Action Bitters (200ml)</h5><p class="text-xs text-gray-400">Herbal</p></div>
+                                <span class="text-zen-gold">2,000</span>
+                            </div>
+                             <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Orijin Bitters (20cl)</h5><p class="text-xs text-gray-400">Herbal</p></div>
+                                <span class="text-zen-gold">2,000</span>
+                            </div>
+                            <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Ace Bitters</h5><p class="text-xs text-gray-400">Herbal</p></div>
+                                <span class="text-zen-gold">1,500</span>
+                            </div>
+                            <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Monster</h5><p class="text-xs text-gray-400">Energy</p></div>
+                                <span class="text-zen-gold">1,200</span>
+                            </div>
+                            <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Fayrouz (33cl)</h5><p class="text-xs text-gray-400">Soda</p></div>
+                                <span class="text-zen-gold">1,050</span>
+                            </div>
+                            <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Soft Drinks (Can)</h5><p class="text-xs text-gray-400">Coke/Fanta/Sprite</p></div>
+                                <span class="text-zen-gold">500</span>
+                            </div>
+                             <div class="glass-panel p-4 flex justify-between items-center">
+                                <div><h5 class="font-bold">Eva Water</h5><p class="text-xs text-gray-400">Bottled</p></div>
+                                <span class="text-zen-gold">200</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RICE -->
+                <div class="group border-b border-gray-800 pb-4 gs-reveal menu-category">
+                    <button class="w-full flex justify-between items-center py-4 text-left focus:outline-none" onclick="toggleMenu('rice', this)">
+                        <h4 class="font-serif text-2xl md:text-3xl text-white group-hover:text-zen-gold transition-colors">  Rice</h4>
+                        <span class="text-zen-gold text-2xl rotate-icon">+</span>
+                    </button>
+                    <div id="rice" class="menu-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Rice + Stew + Assorted</h5>
+                                    <span class="text-zen-gold">3,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Steamed white rice with tomato stew & assorted meats.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Rice + Stew + Goat</h5>
+                                    <span class="text-zen-gold">3,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Steamed white rice with tomato stew & tender goat meat.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+ <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Rice + Stew + Assorted</h5>
+                                    <span class="text-zen-gold">3,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Steamed white rice with tomato stew & assorted meats.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Rice + Stew + Goat</h5>
+                                    <span class="text-zen-gold">3,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Steamed white rice with tomato stew & tender goat meat.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Rice + Pepper Soup + Fish</h5>
+                                    <span class="text-zen-gold">4,200</span>
+                                </div>
+                                <p class="text-xs text-gray-400">White rice with fresh fish spicy broth.</p>
+                            </div>
+                             <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Rice + Pepper Soup + Meat</h5>
+                                    <span class="text-zen-gold">3,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Steamed rice with assorted meat pepper soup.</p>
+                            </div>
+                             <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Rice + Pepper Soup + Goat</h5>
+                                    <span class="text-zen-gold">3,800</span>
+                                </div>
+                                <p class="text-xs text-gray-400">White rice with goat meat pepper soup.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PEPPER SOUPS -->
+                <div class="group border-b border-gray-800 pb-4 gs-reveal menu-category">
+                    <button class="w-full flex justify-between items-center py-4 text-left focus:outline-none" onclick="toggleMenu('peppersoups', this)">
+                        <h4 class="font-serif text-2xl md:text-3xl text-white group-hover:text-zen-gold transition-colors"> Pepper Soups</h4>
+                        <span class="text-zen-gold text-2xl rotate-icon">+</span>
+                    </button>
+                    <div id="peppersoups" class="menu-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Assorted Meat</h5>
+                                    <span class="text-zen-gold">2,000</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Spicy broth with local spices.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Goat Meat</h5>
+                                    <span class="text-zen-gold">2,000</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Spicy broth with tender goat meat.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Fresh Fish</h5>
+                                    <span class="text-zen-gold">2,500</span>
+                                </div>
+                                <p class="text-xs text-gray-400">Delicate fish in hot spicy broth.</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-lg">
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <h5 class="text-lg font-bold text-white">Goat & Assorted Combo</h5>
+                                    <span class="text-zen-gold">4,000</span>
+                                </div>
+                                <p class="text-xs text-gray-400">The ultimate spicy mix.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- LOCATION -->
+        <section class="py-10 px-4 mb-20">
+            <div class="max-w-4xl mx-auto glass-panel p-2 rounded-xl gs-reveal">
+                 <h3 class="font-serif text-2xl text-center text-zen-gold mb-6 mt-4">Visit Us</h3>
+                 <!-- Using Google Maps Embed Logic -->
+                 <div class="w-full h-64 md:h-96 rounded-lg overflow-hidden bg-gray-900 relative">
+                    <!-- Direct link overlay for better UX on mobile -->
+                    <a href="https://maps.app.goo.gl/jZoFwnVdkpy8mpED9" target="_blank" class="absolute inset-0 z-20 flex items-center justify-center bg-black/50 hover:bg-black/30 transition-all group">
+                        <div class="bg-zen-gold text-black px-6 py-2 rounded-full font-bold transform group-hover:scale-110 transition-transform flex items-center gap-2">
+                            <span></span> Open in Maps
+                        </div>
+                    </a>
+                    <!-- Fallback map visual -->
+                    <iframe 
+                        width="100%" 
+                        height="100%" 
+                        frameborder="0" 
+                        scrolling="no" 
+                        marginheight="0" 
+                        marginwidth="0" 
+                        src="https://maps.google.com/maps?q=Africa's%20Pot&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                        class="opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
+                    </iframe>
+                 </div>
+                 <p class="text-center text-gray-400 mt-4 text-sm pb-4">Click map to navigate</p>
+            </div>
+        </section>
+
+        <footer class="text-center py-6 text-xs text-gray-600 border-t border-gray-900">
+            <p>&copy; 2024 Africa's Pot. Minimalist Zen.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- 1. PARTICLE SYSTEM (CANVAS) ---
+        const initParticles = (canvasId, count, speedMulti, isHero) => {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                    // Start randomly on screen
+                    this.y = Math.random() * height; 
+                }
+
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = -10; // Start just above
+                    this.size = Math.random() * (isHero ? 2 : 3) + 0.5;
+                    this.speedY = Math.random() * speedMulti + 0.5;
+                    this.speedX = Math.random() * 0.5 - 0.25;
+                    this.opacity = Math.random() * 0.5 + 0.2;
+                    this.color = `rgba(212, 175, 55, ${this.opacity})`; // Zen Gold
+                }
+
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+
+                    if (this.y > height) {
+                        this.reset();
+                    }
+                }
+
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            // Init
+            window.addEventListener('resize', resize);
+            resize();
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+            animate();
+        };
+
+        // Init Intro Canvas (Dense)
+        initParticles('introCanvas', 150, 2, false);
+        // Init Hero Canvas (Subtle)
+        initParticles('heroCanvas', 60, 0.5, true);
+
+
+        // --- 2. GSAP ANIMATIONS ---
+        
+        // Wait for load
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+
+            // Intro Sequence
+            tl.to("#introLogo", { opacity: 1, duration: 2, ease: "power2.out" })
+              .to("#introLogo", { y: -20, duration: 2, ease: "power1.inOut" }, "<")
+              .to("#loader", { 
+                  yPercent: -100, 
+                  duration: 1.5, 
+                  ease: "power4.inOut", 
+                  delay: 0.5 
+              })
+              .from("main", { y: 100, opacity: 0, duration: 1 }, "-=1");
+
+            // Scroll Animations
+            gsap.utils.toArray('.gs-reveal').forEach(elem => {
+                gsap.from(elem, {
+                    scrollTrigger: {
+                        trigger: elem,
+                        start: "top 85%",
+                        toggleActions: "play none none reverse"
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 1,
+                    ease: "power3.out"
+                });
+            });
+        });
+
+
+        // --- 3. MENU ACCORDION LOGIC ---
+        
+        function toggleMenu(id, btn) {
+            const content = document.getElementById(id);
+            const allContents = document.querySelectorAll('.menu-content');
+            const allBtns = document.querySelectorAll('.menu-category button');
+            
+            // Close others (Zen minimalist feel - one focus at a time)
+            allContents.forEach(c => {
+                if (c.id !== id) {
+                    c.classList.remove('open');
+                }
+            });
+            
+            allBtns.forEach(b => {
+                if (b !== btn) {
+                    b.classList.remove('open'); // handles icon rotation
+                }
+            });
+
+            // Toggle current
+            content.classList.toggle('open');
+            btn.classList.toggle('open');
+        }
+
+    </script>
+</body>
+</html>                         
